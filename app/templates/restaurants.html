@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Restaurantes · FriendlyEats{% endblock %}
+{% block content %}
+<h1>Restaurantes populares</h1>
+
+<form class="filters" method="get" action="/">
+  <input name="city" placeholder="Ciudad" value="{{ filters.city }}">
+  <input name="category" placeholder="Categoría" value="{{ filters.category }}">
+  <select name="price">
+    <option value="">Cualquier precio</option>
+    {% for p in [1, 2, 3] %}
+    <option value="{{ p }}" {{ 'selected' if filters.price == p }}>{{ '$' * p }}</option>
+    {% endfor %}
+  </select>
+  <select name="order_by">
+    <option value="name" {{ 'selected' if filters.order_by == 'name' }}>Orden: nombre</option>
+    <option value="avgRating" {{ 'selected' if filters.order_by == 'avgRating' }}>Orden: calificación</option>
+  </select>
+  <button type="submit">Filtrar</button>
+  <a href="/">Limpiar</a>
+</form>
+
+{% if restaurants %}
+<section class="grid">
+  {% for r in restaurants %}
+  <article class="card">
+    {% if r.photoUrl %}
+    <img src="{{ r.photoUrl }}" alt="{{ r.name }}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'🍴'}))">
+    {% else %}<div class="ph">🍴</div>{% endif %}
+    <div class="card-body">
+      <h3>{{ r.name }}</h3>
+      <p class="muted">{{ r.category }} · {{ r.city }}</p>
+      <p><p class="rating"><span class="stars">{{ '★' * (r.avgRating|round|int) }}{{ '☆' * (5 - (r.avgRating|round|int)) }}</span>
+        <b>{{ '%.1f'|format(r.avgRating) }}</b> <span class="muted">({{ r.numRatings }})</span></p></p>
+      <a class="btn" href="/restaurants/{{ r.id }}">Ver detalles</a>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<p class="muted">No hay restaurantes que coincidan. <a href="/restaurants/new">Crea el primero</a>.</p>
+{% endif %}
+{% endblock %}

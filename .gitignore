@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+secrets/*
+!secrets/.gitkeep
+service-account*.json
+node_modules/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.pytest_cache/
+
+firebase-credentials.json

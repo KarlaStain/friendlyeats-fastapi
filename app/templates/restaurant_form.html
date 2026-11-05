@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{{ "Editar" if restaurant else "Nuevo" }} restaurante · FriendlyEats{% endblock %}
+{% block content %}
+<style>
+  .rf-page { min-height:calc(100vh - 170px); display:flex; align-items:center; justify-content:center; padding:1.5rem 0; }
+  .rf-card { width:100%; max-width:900px; display:grid; grid-template-columns:5fr 7fr; border-radius:24px; overflow:hidden;
+             background:#17171c; border:1px solid rgba(212,175,55,.55);
+             box-shadow:0 0 0 5px rgba(212,175,55,.08), 0 30px 70px rgba(0,0,0,.6); }
+
+  .rf-side { padding:2.4rem 2rem; color:#16130a; display:flex; flex-direction:column; justify-content:center; gap:1rem;
+             background:linear-gradient(155deg,#e9c95a 0%,#d4af37 45%,#9c7a1c 100%); }
+  .rf-emoji { font-size:3rem; line-height:1; }
+  .rf-side h2 { margin:0; font-family:Georgia,"Times New Roman",serif; font-size:1.7rem; line-height:1.2; }
+  .rf-side p { margin:0; opacity:.85; }
+  .rf-tips { list-style:none; margin:.6rem 0 0; padding:0; display:flex; flex-direction:column; gap:.6rem; font-size:.92rem; }
+  .rf-tips li { display:flex; gap:.6rem; align-items:flex-start; }
+  .rf-tips li::before { content:"✓"; font-weight:900; background:rgba(22,19,10,.18); border-radius:50%; width:20px; height:20px; flex:none; display:grid; place-items:center; font-size:.75rem; }
+
+  .rf-form { padding:2.2rem 2rem; display:flex; flex-direction:column; gap:1.1rem; }
+  .rf-form h1 { margin:0; font-family:Georgia,"Times New Roman",serif; font-size:1.6rem; color:#ece8e1; }
+  .rf-field { display:flex; flex-direction:column; gap:.4rem; }
+  .rf-field > span, .rf-legend { font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#9a968e; }
+  .rf-card input[type="text"], .rf-card input[type="number"] { width:100%; background:#101014; color:#ece8e1; border:1px solid #2f2f3a; border-radius:12px;
+                                padding:.85rem 1rem; font-size:1rem; font-family:inherit; transition:.15s; }
+  .rf-card input::placeholder { color:#5f5b55; }
+  .rf-card input[type="text"]:focus, .rf-card input[type="number"]:focus { outline:none; border-color:#d4af37; box-shadow:0 0 0 3px rgba(212,175,55,.18); }
+  .rf-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+  .rf-prices { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; }
+  .rf-prices input { position:absolute; opacity:0; pointer-events:none; }
+  .rf-prices label { display:flex; flex-direction:column; align-items:center; gap:.1rem; padding:.7rem .3rem; cursor:pointer;
+                     background:#101014; border:1px solid #2f2f3a; border-radius:12px; transition:.15s; }
+  .rf-prices label b { font-size:1.2rem; color:#7bd88f; }
+  .rf-prices label small { font-size:.72rem; color:#9a968e; }
+  .rf-prices label:hover { border-color:#a8872a; }
+  .rf-prices input:checked + label { border-color:#d4af37; background:rgba(212,175,55,.14); }
+  .rf-prices input:focus-visible + label { outline:2px solid #d4af37; }
+
+  .rf-card .rf-submit { margin-top:.4rem; width:100%; padding:.95rem; font-size:1rem; font-weight:800; color:#16130a; border:0; border-radius:12px; cursor:pointer;
+                        background:linear-gradient(135deg,#e9c95a,#d4af37); transition:.18s; }
+  .rf-card .rf-submit:hover { filter:brightness(1.08); transform:translateY(-1px); }
+  .rf-cancel { text-align:center; color:#9a968e; text-decoration:none; font-size:.92rem; }
+  .rf-cancel:hover { color:#d4af37; }
+  .rf-form .message { text-align:center; margin:0; }
+
+  @media (max-width:760px) {
+    .rf-card { grid-template-columns:1fr; max-width:480px; }
+    .rf-side { padding:1.4rem 1.4rem; } .rf-tips { display:none; } .rf-emoji { font-size:2.2rem; }
+    .rf-form { padding:1.5rem 1.3rem; } .rf-row { grid-template-columns:1fr; }
+    .rf-page { min-height:auto; }
+  }
+</style>
+
+<div class="rf-page">
+  <div class="rf-card">
+    <aside class="rf-side">
+      <div class="rf-emoji">{{ "✏️" if restaurant else "🍽️" }}</div>
+      <h2>{{ "Actualiza los datos del lugar" if restaurant else "Suma un lugar a FriendlyEats" }}</h2>
+      <p>{{ "Corrige lo que haga falta y guarda los cambios." if restaurant else "Ayuda a otros a descubrir dónde comer en tu zona." }}</p>
+      <ul class="rf-tips">
+        <li>Usa el nombre tal como aparece en el local</li>
+        <li>Elige la categoría que mejor lo describe</li>
+        <li>Una buena foto hace que destaque</li>
+      </ul>
+    </aside>
+
+    <form id="restaurant-form" class="rf-form" {% if restaurant %}data-id="{{ restaurant.id }}"{% endif %}>
+      <h1>{{ "Editar restaurante" if restaurant else "Nuevo restaurante" }}</h1>
+
+      <label class="rf-field"><span>Nombre</span>
+        <input type="text" name="name" required maxlength="100" placeholder="Ej. La Casona Poblana"
+               value="{{ restaurant.name if restaurant else '' }}">
+      </label>
+
+      <div class="rf-row">
+        <label class="rf-field"><span>Categoría</span>
+          <input type="text" name="category" required maxlength="50" list="categories" placeholder="Ej. Mexicana"
+                 value="{{ restaurant.category if restaurant else '' }}">
+        </label>
+        <label class="rf-field"><span>Ciudad</span>
+          <input type="text" name="city" required maxlength="50" list="cities" placeholder="Ej. Puebla"
+                 value="{{ restaurant.city if restaurant else '' }}">
+        </label>
+      </div>
+
+      <div class="rf-field">
+        <span class="rf-legend">Precio</span>
+        <div class="rf-prices">
+          {% for p, txt in [(1, 'Económico'), (2, 'Medio'), (3, 'Elegante')] %}
+          <input type="radio" id="rfp{{ p }}" name="price" value="{{ p }}"
+                 {{ 'checked' if (restaurant and restaurant.price == p) or (not restaurant and p == 2) }}>
+          <label for="rfp{{ p }}"><b>{{ '$' * p }}</b><small>{{ txt }}</small></label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="rf-row">
+        <label class="rf-field"><span>Calificación (0 a 5)</span>
+          <input type="number" name="avgRating" min="0" max="5" step="0.1" placeholder="Ej. 4.6"
+                 value="{{ restaurant.avgRating if restaurant else 0 }}">
+        </label>
+        <label class="rf-field"><span>Número de reseñas</span>
+          <input type="number" name="numRatings" min="0" step="1" placeholder="Ej. 27"
+                 value="{{ restaurant.numRatings if restaurant else 0 }}">
+        </label>
+      </div>
+
+      <label class="rf-field"><span>Imagen (opcional)</span>
+        <input type="text" name="photoUrl" placeholder="https://... o /static/img/pizza.svg"
+               value="{{ restaurant.photoUrl if restaurant and restaurant.photoUrl else '' }}">
+      </label>
+
+      <button type="submit" class="rf-submit">{{ "Guardar cambios" if restaurant else "Agregar restaurante" }}</button>
+      <a class="rf-cancel" href="{{ '/restaurants/' ~ restaurant.id if restaurant else '/' }}">Cancelar</a>
+      <p id="message" class="message"></p>
+    </form>
+  </div>
+</div>
+
+<datalist id="categories">
+  <option value="Mexicana"><option value="Tacos"><option value="Pizza"><option value="Japonesa">
+  <option value="Italiana"><option value="Cafetería"><option value="Carnes"><option value="Mariscos"><option value="Vegetariana">
+</datalist>
+<datalist id="cities">
+  <option value="Puebla"><option value="Cholula"><option value="Atlixco"><option value="Tlaxcala">
+</datalist>
+{% endblock %}
